@@ -45,7 +45,7 @@ export const UseCasesPage: React.FC = () => {
 		setCase1Step("");
 
 		const sequence = case1Input.toUpperCase();
-		let tape: TapeCell[] = sequence.split("").map((c) => ({
+		const tape: TapeCell[] = sequence.split("").map((c) => ({
 			char: c,
 			marked: false,
 			type: "input" as const,
@@ -62,7 +62,8 @@ export const UseCasesPage: React.FC = () => {
 		);
 		await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
 
-		for (let i = 0; i <= tape.length - 3; i++) {
+		let i = 0;
+		for (i = 0; i <= tape.length - 3; i++) {
 			setCase1Head(i);
 			await new Promise((resolve) =>
 				setTimeout(resolve, simulationSpeed * 0.5)
@@ -89,11 +90,18 @@ export const UseCasesPage: React.FC = () => {
 
 		await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
 
+		setCase1Step("Rebobinando para início da fita...");
+		let rewindHead = i;
+		while (rewindHead > 0) {
+			rewindHead--;
+			setCase1Head(rewindHead);
+			await new Promise((r) => setTimeout(r, simulationSpeed * 0.2));
+		}
+
 		setCase1Step("LSC fazendo 2ª passada: Calculando conteúdo GC...");
 		setCase1Message(
 			"Fase 2: LSC volta ao início da fita e calcula conteúdo GC"
 		);
-		setCase1Head(0);
 		await new Promise((resolve) => setTimeout(resolve, simulationSpeed * 0.8));
 
 		let gcContent = 0;
@@ -139,7 +147,7 @@ export const UseCasesPage: React.FC = () => {
 		setCase2Step("");
 
 		const chars = case2Input.split("");
-		let tape: TapeCell[] = chars.map((c) => ({ char: c, marked: false }));
+		const tape: TapeCell[] = chars.map((c) => ({ char: c, marked: false }));
 		setCase2Tape([...tape]);
 
 		await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
@@ -257,9 +265,9 @@ export const UseCasesPage: React.FC = () => {
 		setCase3Step("");
 
 		const lines = case3Input.split("\n");
-		let linesData: any[] = [];
-		let symbols: any[] = [];
-		let errors: string[] = [];
+		const linesData: any[] = [];
+		const symbols: any[] = [];
+		const errors: string[] = [];
 
 		setCase3Step(
 			"Fase 1: LSC fazendo 1ª passada - construindo tabela de símbolos"

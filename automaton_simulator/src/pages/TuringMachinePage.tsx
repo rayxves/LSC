@@ -28,14 +28,14 @@ export const TuringMachinePage: React.FC = () => {
 		setTuringHistory([]);
 
 		const input = turingInput.trim();
-		let tape: TapeCell[] = input
+		const tape: TapeCell[] = input
 			.split("")
 			.map((c) => ({ char: c, marked: false, type: "input" as const }));
 		tape.push({ char: "_", marked: false, type: "blank" as const });
 		setTuringTape([...tape]);
 		setTuringHead(0);
 
-		let history: HistoryEntry[] = [];
+		const history: HistoryEntry[] = [];
 		let currentState = "q0";
 		let headPos = 0;
 
@@ -162,7 +162,7 @@ export const TuringMachinePage: React.FC = () => {
 						headPos++;
 					} else if (currentChar === "c") {
 						setStepDescription(
-							`Estado q2: Encontrei 'c' correspondente! Marcando como 'Z'. Tripla completa!`
+							`Estado q2: Encontrei 'c' correspondente! Marcando como 'Z'. Iniciando retorno.`
 						);
 						await new Promise((resolve) =>
 							setTimeout(resolve, simulationSpeed)
@@ -170,9 +170,8 @@ export const TuringMachinePage: React.FC = () => {
 
 						tape[headPos] = { char: "Z", marked: true, type: "marked-c" };
 						setTuringTape([...tape]);
-						addHistory("q2", "Escreve Z, volta início", currentChar);
-						headPos = 0;
-						currentState = "q3";
+						addHistory("q2", "Escreve Z, entra retorno", currentChar);
+						currentState = "q_return";
 					} else if (currentChar === "_") {
 						setStepDescription(
 							`Estado q2: Fim da fita sem encontrar 'c' não marcado. Rejeita - faltam 'c's.`
@@ -192,10 +191,23 @@ export const TuringMachinePage: React.FC = () => {
 						currentState = "qreject";
 						addHistory("q2", "Rejeita", currentChar);
 					}
+				} else if (currentState === "q_return") {
+					setStepDescription("Retornando a cabeça de leitura para o início...");
+					await new Promise((resolve) =>
+						setTimeout(resolve, simulationSpeed * 0.3)
+					);
+
+					if (headPos > 0) {
+						addHistory("q_return", "Move Esquerda", currentChar);
+						headPos--;
+					} else {
+						addHistory("q_return", "Chegou ao início", currentChar);
+						currentState = "q3";
+					}
 				} else if (currentState === "q3") {
 					if (currentChar === "X") {
 						setStepDescription(
-							`Estado q3: Voltando ao início. Encontrei 'X' já marcado, pulando...`
+							`Estado q3: Início da fita. Encontrei 'X' já marcado, pulando...`
 						);
 						await new Promise((resolve) =>
 							setTimeout(resolve, simulationSpeed * 0.6)
@@ -204,7 +216,7 @@ export const TuringMachinePage: React.FC = () => {
 						headPos++;
 					} else if (currentChar === "a") {
 						setStepDescription(
-							`Estado q3: Voltei ao início. Encontrei novo 'a' não marcado. Iniciando nova tripla!`
+							`Estado q3: Encontrei novo 'a' não marcado. Iniciando nova tripla!`
 						);
 						await new Promise((resolve) =>
 							setTimeout(resolve, simulationSpeed)
@@ -283,7 +295,7 @@ export const TuringMachinePage: React.FC = () => {
 					"As quantidades de a, b e c não são iguais, ou estão fora de ordem."
 				);
 			}
-		} catch (error) {
+		} catch {
 			setTuringStatus("error");
 			setTuringMessage("Erro durante execução");
 		}

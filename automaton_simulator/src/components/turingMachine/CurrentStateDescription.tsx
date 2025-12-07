@@ -10,8 +10,8 @@ export const CurrentStateDescription: React.FC<
 	const getStateColor = () => {
 		if (state === "qaccept") return "#4ade80";
 		if (state === "qreject") return "#f87171";
-		if (state.startsWith("q") && state !== "qaccept" && state !== "qreject")
-			return "#60a5fa";
+		if (state === "q_return") return "#a855f7";
+		if (state.startsWith("q")) return "#60a5fa";
 		return "#a3a3a3";
 	};
 
@@ -23,8 +23,10 @@ export const CurrentStateDescription: React.FC<
 				return "Procura 'b' correspondente";
 			case "q2":
 				return "Procura 'c' correspondente";
+			case "q_return":
+				return "Rebobina para o início da fita";
 			case "q3":
-				return "Volta ao início para nova tripla";
+				return "Verifica início do novo ciclo";
 			case "q4":
 				return "Verifica se todos foram marcados";
 			case "qaccept":
@@ -45,6 +47,8 @@ export const CurrentStateDescription: React.FC<
 				state === "q3" ||
 				state === "q4"
 					? "bg-blue-900/20 border-blue-600"
+					: state === "q_return"
+					? "bg-purple-900/20 border-purple-600"
 					: state === "qaccept"
 					? "bg-emerald-900/20 border-emerald-600"
 					: state === "qreject"

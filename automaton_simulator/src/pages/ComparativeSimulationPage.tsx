@@ -61,7 +61,7 @@ export const ComparativeSimulationPage: React.FC = () => {
 	const simulateLC = async () => {
 		setCurrentPhase("pda");
 		const chars = input.split("");
-		let stack: string[] = [];
+		const stack: string[] = [];
 		const { aCount, bCount, cCount } = countChars(input);
 
 		setLcMessage(
@@ -79,7 +79,7 @@ export const ComparativeSimulationPage: React.FC = () => {
 		setLcMessage(
 			`🔍 Fase 2: LC desempilhando para ${bCount} símbolos 'b' - PERDENDO INFORMAÇÃO!`
 		);
-		let bIndex = chars.indexOf("b");
+		const bIndex = chars.indexOf("b");
 		if (bIndex !== -1) {
 			for (let i = bIndex; i < chars.length && chars[i] === "b"; i++) {
 				await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
@@ -129,7 +129,7 @@ export const ComparativeSimulationPage: React.FC = () => {
 		setCurrentStep(0);
 
 		const chars = input.split("");
-		let tape: TapeCell[] = chars.map((c) => ({ char: c, marked: false }));
+		const tape: TapeCell[] = chars.map((c) => ({ char: c, marked: false }));
 		setLscTape([...tape]);
 
 		const { aCount, bCount, cCount } = countChars(input);
@@ -141,92 +141,72 @@ export const ComparativeSimulationPage: React.FC = () => {
 		await new Promise((resolve) => setTimeout(resolve, simulationSpeed * 1.5));
 
 		const maxIterations = Math.min(aCount, bCount, cCount);
+		let head = 0;
+		setLscHead(head);
 
 		for (let round = 0; round < maxIterations; round++) {
 			setCurrentStep(round + 1);
 			setLscMessage(
-				`✓ Iteração ${round + 1}: LSC fazendo múltiplas passadas na fita - ` +
-					`IMPOSSÍVEL para LC com pilha LIFO!`
+				`✓ Iteração ${round + 1}: LSC fazendo múltiplas passadas na fita.`
 			);
-			setStepDescription(
-				`Rodada ${round + 1}: Marcando 1 'a', 1 'b', 1 'c'. ` +
-					`LSC mantém CONTEXTO através da FITA MARCADA - memória que LC não tem!`
-			);
+			setStepDescription(`Rodada ${round + 1}: Procurando 'a' não marcado...`);
 			await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
 
-			setStepDescription(
-				`🔍 Procurando 'a' não marcado (LSC pode VOLTAR e RELER a fita)`
-			);
-			await new Promise((resolve) =>
-				setTimeout(resolve, simulationSpeed * 0.5)
-			);
-			for (let i = 0; i < tape.length; i++) {
-				setLscHead(i);
-				await new Promise((resolve) =>
-					setTimeout(resolve, simulationSpeed * 0.3)
-				);
-				if (tape[i].char === "a" && !tape[i].marked) {
-					tape[i].marked = true;
+			while (head < tape.length) {
+				setLscHead(head);
+				await new Promise((r) => setTimeout(r, simulationSpeed * 0.3));
+
+				if (tape[head].char === "a" && !tape[head].marked) {
+					tape[head].marked = true;
+					setLscTape([...tape]);
+					setStepDescription(`✓ Marcou 'a' na posição ${head}`);
+					await new Promise((r) => setTimeout(r, simulationSpeed * 0.5));
+					break;
+				}
+				head++;
+			}
+
+			setStepDescription(`Procurando 'b' não marcado (Movendo à direita)`);
+
+			while (head < tape.length) {
+				setLscHead(head);
+				await new Promise((r) => setTimeout(r, simulationSpeed * 0.3));
+
+				if (tape[head].char === "b" && !tape[head].marked) {
+					tape[head].marked = true;
+					setLscTape([...tape]);
+					setStepDescription(`✓ Marcou 'b' na posição ${head}`);
+					await new Promise((r) => setTimeout(r, simulationSpeed * 0.5));
+					break;
+				}
+				head++;
+			}
+
+			setStepDescription(`Procurando 'c' não marcado (Movendo à direita)`);
+
+			while (head < tape.length) {
+				setLscHead(head);
+				await new Promise((r) => setTimeout(r, simulationSpeed * 0.3));
+
+				if (tape[head].char === "c" && !tape[head].marked) {
+					tape[head].marked = true;
 					setLscTape([...tape]);
 					setStepDescription(
-						`✓ Marcou 'a' na posição ${i} - MEMÓRIA PERSISTENTE`
+						`✓ Marcou 'c' na posição ${head}. Tripla ${round + 1} VALIDADA!`
 					);
-					await new Promise((resolve) =>
-						setTimeout(resolve, simulationSpeed * 0.5)
-					);
+					await new Promise((r) => setTimeout(r, simulationSpeed * 0.5));
 					break;
 				}
+				head++;
 			}
 
-			setStepDescription(`🔍 Procurando 'b' não marcado (ACESSO NÃO-LINEAR)`);
-			await new Promise((resolve) =>
-				setTimeout(resolve, simulationSpeed * 0.5)
-			);
-			for (let i = 0; i < tape.length; i++) {
-				setLscHead(i);
-				await new Promise((resolve) =>
-					setTimeout(resolve, simulationSpeed * 0.3)
-				);
-				if (tape[i].char === "b" && !tape[i].marked) {
-					tape[i].marked = true;
-					setLscTape([...tape]);
-					setStepDescription(`✓ Marcou 'b' na posição ${i}`);
-					await new Promise((resolve) =>
-						setTimeout(resolve, simulationSpeed * 0.5)
-					);
-					break;
-				}
-			}
+			setStepDescription(`Rebobinando a cabeça para o início da fita...`);
 
-			setStepDescription(`🔍 Procurando 'c' não marcado`);
-			await new Promise((resolve) =>
-				setTimeout(resolve, simulationSpeed * 0.5)
-			);
-			for (let i = 0; i < tape.length; i++) {
-				setLscHead(i);
-				await new Promise((resolve) =>
-					setTimeout(resolve, simulationSpeed * 0.3)
-				);
-				if (tape[i].char === "c" && !tape[i].marked) {
-					tape[i].marked = true;
-					setLscTape([...tape]);
-					setStepDescription(
-						`✓ Marcou 'c' na posição ${i}. Tripla ${round + 1} VALIDADA!`
-					);
-					await new Promise((resolve) =>
-						setTimeout(resolve, simulationSpeed * 0.5)
-					);
-					break;
-				}
+			while (head > 0) {
+				head--;
+				setLscHead(head);
+				await new Promise((r) => setTimeout(r, simulationSpeed * 0.2));
 			}
-
-			setStepDescription(
-				`✅ Tripla ${round + 1} completa! ${
-					maxIterations - round - 1
-				} restante(s). ` +
-					`LSC mantém estado entre iterações - impossível para LC!`
-			);
-			await new Promise((resolve) => setTimeout(resolve, simulationSpeed));
 		}
 
 		setLscHead(-1);
@@ -242,23 +222,20 @@ export const ComparativeSimulationPage: React.FC = () => {
 			setLscMessage(
 				`✅ LSC ACEITA COM SUCESSO! Validou todas as ${maxIterations} triplas (a,b,c). ` +
 					`LSC TRANSCENDE as limitações de LC através de: ` +
-					`(1) Acesso bidirecional à fita, (2) Marcação de símbolos (memória contextual), ` +
-					`(3) Múltiplas passadas. Isso prova que LSC ⊃ LC (LSC é estritamente mais poderosa)!`
+					`(1) Acesso bidirecional à fita, (2) Marcação de símbolos, ` +
+					`(3) Múltiplas passadas.`
 			);
 			setStepDescription(
-				`🎉 Demonstração completa! LSC consegue verificar a^n b^n c^n, algo que é ` +
-					`MATEMATICAMENTE IMPOSSÍVEL para LC!`
+				`🎉 Demonstração completa! LSC consegue verificar a^n b^n c^n usando memória contextual.`
 			);
 		} else {
 			setLscStatus("error");
 			setLscMessage(
 				`❌ LSC REJEITA: Após processar ${maxIterations} tripla(s), sobraram ${unmarkedCount} símbolo(s) ` +
-					`não marcados: "${unmarkedChars}". LSC detectou que a=${aCount}, b=${bCount}, c=${cCount} são inconsistentes. ` +
-					`O processo de marcação MOSTRA exatamente onde está o problema!`
+					`não marcados: "${unmarkedChars}".`
 			);
 			setStepDescription(
-				`LSC processou completamente a entrada. Símbolos não marcados provam que a entrada não pertence a a^n b^n c^n. ` +
-					`Este processo visual demonstra o PODER de LSC através da fita finita com marcação!`
+				`LSC processou a entrada e detectou inconsistência. A fita mostra exatamente onde está o erro!`
 			);
 		}
 	};
